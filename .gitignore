@@ -1,0 +1,62 @@
+# ── Secrets & credentials ────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+
+# ── Vault (your personal Obsidian notes, drafts, analytics) ──────────────────
+# The vault lives outside this repo (VAULT_PATH in .env).
+# Do NOT ever store vault content here.
+vault/
+/vault
+
+# ── Claude Code auth (generated on first login) ──────────────────────────────
+# The claude-auth Docker volume persists this on the server.
+# On your laptop it lives in ~/.claude/ — never commit it.
+.claude/
+.claude.json
+**/.claude.json
+
+# ── Node ─────────────────────────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.yarn/
+.pnp.*
+
+# ── Docker data volumes & local state ────────────────────────────────────────
+docker-data/
+n8n-data/
+svm-cache/
+svm-modules/
+
+# ── Build & runtime artefacts ────────────────────────────────────────────────
+dist/
+build/
+*.log
+*.pid
+*.seed
+*.pid.lock
+
+# ── OS & editor ──────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── Temporary / generated ────────────────────────────────────────────────────
+tmp/
+temp/
+*.tmp
+*.bak
+coverage/
+.nyc_output/

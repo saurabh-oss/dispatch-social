@@ -1,0 +1,70 @@
+services:
+
+  # ── Drafter: Claude Code + drafting pipeline ──────────────────────────────
+  # Reads ideas from your vault, drafts all channels via Claude, writes
+  # content back to the vault. No automatic publishing — you review first.
+  drafter:
+    build: ./drafter
+    container_name: drafter
+    restart: always
+    environment:
+      IDEAS_DIR: "/vault/${IDEAS_SUBDIR:-Content/Ideas}"
+      DRAFTS_DIR: "/vault/${DRAFTS_SUBDIR:-Content/Drafts}"
+      ANALYTICS_DIR: "/vault/${ANALYTICS_SUBDIR:-Analytics}"
+      LOGS_DIR: "/vault/Logs"
+      PERSONA_FILE: "${PERSONA_FILE:-/vault/Config/persona.md}"
+      DRAFTER_TOKEN: "${DRAFTER_TOKEN}"
+      HF_TOKEN: "${HF_TOKEN}"
+      CF_ACCOUNT_ID: "${CF_ACCOUNT_ID}"
+      CF_API_TOKEN: "${CF_API_TOKEN}"
+      TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN}"
+      TELEGRAM_CHAT_ID: "${TELEGRAM_CHAT_ID}"
+      DISCORD_BOT_TOKEN: "${DISCORD_BOT_TOKEN}"
+      DISCORD_ALLOWED_USER: "${DISCORD_ALLOWED_USER}"
+      DEVTO_API_KEY: "${DEVTO_API_KEY}"
+    ports:
+      # Bound to localhost only — never exposed to the internet directly.
+      # Trigger with: curl -H "x-drafter-token: <token>" http://localhost:8088/run
+      - "127.0.0.1:8088:8088"
+    volumes:
+      - "${VAULT_PATH}:/vault"         # your Obsidian vault (read-write)
+      - claude-auth:/root/.claude      # persists Claude Pro login across rebuilds
+
+  # ── short-video-maker: render Reels / Shorts from scene configs ───────────
+  # Renders .mp4 clips from JSON scene configs using Pexels stock footage,
+  # Kokoro TTS, and Remotion. Delivers via Telegram/Discord bot.
+  # Requires: PEXELS_API_KEY in .env
+  short-video-maker:
+    image: gyoridavid/short-video-maker:latest-tiny
+    entrypoint: ["node", "dist/index.js"]
+    container_name: short-video-maker
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3123:3123"
+    environment:
+      PEXELS_API_KEY: "${PEXELS_API_KEY}"
+    volumes:
+      - svm-modules:/app/node_modules   # node_modules persist across restarts
+      - svm-cache:/root/.cache          # model weights cache (saves re-download)
+
+  # ── n8n: visual workflow scheduler (optional) ─────────────────────────────
+  # Only starts when COMPOSE_PROFILES=with-n8n.
+  # Alternative: use cron (see docs/deploy-vps.md — simpler and recommended).
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n
+    restart: always
+    profiles: ["with-n8n"]
+    ports:
+      - "5678:5678"
+    environment:
+      GENERIC_TIMEZONE: "${TZ:-UTC}"
+      WEBHOOK_URL: "${N8N_URL:-http://localhost:5678/}"
+    volumes:
+      - n8n-data:/home/node/.n8n
+
+volumes:
+  claude-auth:
+  n8n-data:
+  svm-modules:
+  svm-cache:

@@ -1,0 +1,11 @@
+{
+  "name": "dispatch-social-drafter",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "discord.js": "^14.16.0",
+    "express": "^4.19.0",
+    "gray-matter": "^4.0.3",
+    "node-telegram-bot-api": "^0.66.0"
+  }
+}
