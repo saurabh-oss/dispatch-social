@@ -608,7 +608,7 @@ async function processFastIdeas() {
     if ((note.data.status || "").toLowerCase() !== "idea") continue;
 
     try {
-      const slug = file.replace(/\.md$/, "");
+      const slug = file.replace(/\.md$/, "").replace(/\.+$/, ""); // strip trailing periods — invalid in Windows paths
       const draft = stripFancyDashes(
         await claudeFastDraft(`Idea note "${file}":\n${note.content}`, analytics)
       );
