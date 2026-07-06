@@ -182,8 +182,9 @@ async function callClaude(prompt, { model, timeout }) {
       ({ stdout } = await exec("claude", claudeArgs, execOpts));
       break;
     } catch (e) {
-      console.error(`Claude attempt ${attempt} failed: ${e.stderr?.slice(0, 200)}`);
-      if (attempt === 2) throw e;
+      const detail = (e.stderr?.trim() || e.message.split("\n")[0]).slice(0, 300);
+      console.error(`Claude attempt ${attempt} failed: ${detail}`);
+      if (attempt === 2) throw new Error(`Claude failed: ${detail}`);
       await new Promise(r => setTimeout(r, 5000));
     }
   }
